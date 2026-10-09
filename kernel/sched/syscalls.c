@@ -1286,7 +1286,7 @@ out_free_cpus_allowed:
 #ifdef CONFIG_SCHED_UNITY_AFFINITY_GUARD
 static unsigned int sysctl_sched_unity_affinity_guard;
 
-static const struct ctl_table sched_unity_sysctls[] = {
+static struct ctl_table sched_unity_sysctls[] = {
 	{
 		.procname	= "sched_unity_affinity_guard",
 		.data		= &sysctl_sched_unity_affinity_guard,
