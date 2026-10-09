@@ -849,6 +849,15 @@ config GENERIC_SCHED_CLOCK
 
 menu "Scheduler features"
 
+config SCHED_UNITY_AFFINITY_GUARD
+	bool "Ignore CPU affinity requests from Unity-based games"
+	depends on SMP
+	help
+	  Unity-based games pin themselves to the CPUs they guess are the big
+	  cores, which assumes two clusters. With this option, setaffinity
+	  calls on a Unity game are ignored while the
+	  kernel.sched_unity_affinity_guard sysctl is set (off by default).
+
 config UCLAMP_TASK
 	bool "Enable utilization clamping for RT/FAIR tasks"
 	depends on CPU_FREQ_GOV_SCHEDUTIL

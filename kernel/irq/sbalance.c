@@ -30,6 +30,7 @@
 #include <linux/freezer.h>
 #include <linux/irq.h>
 #include <linux/list_sort.h>
+#include <linux/moduleparam.h>
 #include <linux/sched/cputime.h>
 #include "../sched/sched.h"
 #include "internals.h"
@@ -379,6 +380,9 @@ static void sbalance_wait(long poll_jiffies)
 	destroy_timer_on_stack(&timer.timer);
 }
 
+static bool enabled;
+module_param(enabled, bool, 0644);
+
 static int __noreturn sbalance_thread(void *data)
 {
 	long poll_jiffies = msecs_to_jiffies(POLL_MS);
@@ -399,7 +403,8 @@ static int __noreturn sbalance_thread(void *data)
 	set_freezable();
 	while (1) {
 		sbalance_wait(poll_jiffies);
-		balance_irqs();
+		if (READ_ONCE(enabled))
+			balance_irqs();
 	}
 }
 

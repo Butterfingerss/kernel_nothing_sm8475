@@ -1283,10 +1283,35 @@ out_free_cpus_allowed:
 	return retval;
 }
 
+#ifdef CONFIG_SCHED_UNITY_AFFINITY_GUARD
+static unsigned int sysctl_sched_unity_affinity_guard;
+
+static const struct ctl_table sched_unity_sysctls[] = {
+	{
+		.procname	= "sched_unity_affinity_guard",
+		.data		= &sysctl_sched_unity_affinity_guard,
+		.maxlen		= sizeof(unsigned int),
+		.mode		= 0644,
+		.proc_handler	= proc_douintvec_minmax,
+		.extra1		= SYSCTL_ZERO,
+		.extra2		= SYSCTL_ONE,
+	},
+};
+
+static int __init sched_unity_sysctl_init(void)
+{
+	register_sysctl_init("kernel", sched_unity_sysctls);
+	return 0;
+}
+late_initcall(sched_unity_sysctl_init);
+
 static bool task_is_unity_game(struct task_struct *p)
 {
 	struct task_struct *t;
 	bool ret = false;
+
+	if (!READ_ONCE(sysctl_sched_unity_affinity_guard))
+		return false;
 
 	/* Filter for Android user applications (i.e., positive adj) */
 	if (p->signal->oom_score_adj >= 0) {
@@ -1303,6 +1328,12 @@ static bool task_is_unity_game(struct task_struct *p)
 
 	return ret;
 }
+#else
+static inline bool task_is_unity_game(struct task_struct *p)
+{
+	return false;
+}
+#endif
 
 long sched_setaffinity(pid_t pid, const struct cpumask *in_mask)
 {
